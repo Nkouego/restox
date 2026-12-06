@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Confirmez votre adresse - RestoX</title>
+</head>
+<body style="margin:0; padding:0; background-color:#000000; font-family:Arial, sans-serif; color:#ffffff;">
+  <div style="max-width:512px; margin:0 auto; padding:48px 16px;">
+
+    <div style="background-color:#16a34a; padding:28px 40px; text-align:center;">
+      <h1 style="color:#ffffff; font-size:30px; font-weight:bold; letter-spacing:6px; margin:0;">🍽️ RestoX</h1>
+    </div>
+
+    <div style="padding:40px; background-color:#111111;">
+      <p style="font-size:16px; margin:0 0 12px 0;">
+        Bonjour <strong th:text="${fullName}">Awa</strong>,
+      </p>
+      <p style="font-size:14px; line-height:1.8; margin:0 0 32px 0;">
+        Merci de vous être inscrit sur RestoX. Saisissez le code ci-dessous pour confirmer votre adresse email.
+      </p>
+
+	  <div style="background-color:#1a1a1a; border:1px solid #333333; border-radius:8px; padding:20px; text-align:center; margin-bottom:32px;">
+	    <div style="color:#ffffff; font-size:36px; font-weight:bold; letter-spacing:12px;" th:text="${code}">123456</div>
+	  </div>
+	  <p style="font-size:12px; text-align:center; color:#aaaaaa; margin:0 0 8px 0;">
+	    ⏱️ Ce code expire dans <strong th:text="${validity}">10 minutes</strong>.
+	  </p>
+      <p style="font-size:12px; text-align:center; color:#999999; margin:16px 0 0 0;">
+        Si vous n'avez pas créé de compte RestoX, ignorez simplement cet email.
+      </p>
+    </div>
+
+    <div style="background-color:#0a0a0a; padding:16px 40px; text-align:center;">
+      <p style="color:#999999; font-size:12px; margin:0;">RestoX · Tous droits réservés</p>
+    </div>
+
+  </div>
+</body>
+</html>

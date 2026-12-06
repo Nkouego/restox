@@ -82,10 +82,20 @@ public class RestaurantControllerTest {
 				.andExpect(jsonPath("$.name").value("New name"));
 	}
 	
+	private UUID createUser(String email) {
+	    return userRepository.save(User.builder()
+	            .fullName("Manager Test")
+	            .email(email)
+	            .passwordHash("not-a-real-hash")
+	            .platformAdmin(false)
+	            .active(true)
+	            .build()).getId();
+	}
+
 	private UUID createManager(String email) {
-		restaurantService.createWithManager(
-				new CreateRestaurantRequest("Old name", "desc", "Manager Test", email));
-		return userRepository.findByEmailIgnoreCase(email).orElseThrow().getId();
+	    UUID userId = createUser(email);
+	    restaurantService.createRestaurant(userId, new CreateRestaurantRequest("Old name", "desc"));
+	    return userId;
 	}
 	
 	@Test
@@ -128,6 +138,27 @@ public class RestaurantControllerTest {
 	            .contentType(MediaType.APPLICATION_JSON)
 	            .content("{\"name\":\"B\"}"))
 	            .andExpect(status().isForbidden());
+	}
+	
+	@Test
+	void createRestaurant_thenConflictWhenAlreadyHasOne() throws Exception {
+	    UUID userId = createUser("owner-" + UUID.randomUUID() + "@test.com");
+	    var auth = jwt().jwt(j -> j.subject(userId.toString()));
+	    String body = "{\"name\":\"Chez Mama\",\"description\":\"desc\"}";
+
+	    mockMvc.perform(post("/api/v1/restaurants")
+	            .contentType(MediaType.APPLICATION_JSON).content(body))
+	            .andExpect(status().isUnauthorized());
+
+	    mockMvc.perform(post("/api/v1/restaurants").with(auth)
+	            .contentType(MediaType.APPLICATION_JSON).content(body))
+	            .andExpect(status().isCreated())
+	            .andExpect(jsonPath("$.name").value("Chez Mama"));
+
+	    mockMvc.perform(post("/api/v1/restaurants").with(auth)
+	            .contentType(MediaType.APPLICATION_JSON).content(body))
+	            .andExpect(status().isConflict())
+	            .andExpect(jsonPath("$.code").value("USER_ALREADY_HAS_RESTAURANT"));
 	}
 	
 	

@@ -11,7 +11,10 @@ public enum AuditAction {
 	ACCOUNT_LOCKED("User"), 
 	RESTAURANT_UPDATED("Restaurant"),
 	RESTAURANT_DEACTIVATED("Restaurant"),
-	RESTAURANT_REACTIVATED("Restaurant");
+	RESTAURANT_REACTIVATED("Restaurant"),
+	ACCOUNT_ACTIVATED("User"), 
+	PASSWORD_CHANGED("User"), 
+	RESTAURANT_CREATED("Restaurant");
 	
 	public final String targetType;
 }

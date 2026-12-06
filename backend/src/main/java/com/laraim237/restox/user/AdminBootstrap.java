@@ -9,6 +9,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.laraim237.restox.auth.MailService;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -22,6 +24,7 @@ public class AdminBootstrap implements ApplicationRunner {
 	private static final String PLATFORM_PERMISSION_PREFIX = "PLATFORM_";
 	
 	private final UserRepository userRepository;
+	private final MailService emailService;
 	private final PermissionRepository permissionRepository;
 	private final PasswordEncoder passwordEncoder;
 
@@ -46,7 +49,7 @@ public class AdminBootstrap implements ApplicationRunner {
 		}
 
 		// 2. Vérifier si un administrateur existe déjà
-		if (userRepository.existsByPlatformAdminTrue()) {
+		if (userRepository.existsByPlatformAdminTrue()) {		
 			log.info("Un administrateur de plateforme existe déjà. " + "Aucune création nécessaire.");
 			return;
 		}

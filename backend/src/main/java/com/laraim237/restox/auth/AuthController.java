@@ -13,9 +13,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.laraim237.restox.auth.dto.AuthDtos.ActivateRequest;
 import com.laraim237.restox.auth.dto.AuthDtos.AuthResponse;
 import com.laraim237.restox.auth.dto.AuthDtos.CurrentUserResponse;
+import com.laraim237.restox.auth.dto.AuthDtos.ForgotPasswordRequest;
 import com.laraim237.restox.auth.dto.AuthDtos.LoginRequest;
+import com.laraim237.restox.auth.dto.AuthDtos.RegisterRequest;
+import com.laraim237.restox.auth.dto.AuthDtos.SetPasswordRequest;
 import com.laraim237.restox.user.UserService;
 
 import jakarta.validation.Valid;
@@ -54,6 +58,38 @@ public class AuthController {
 		authService.logout(refreshToken);
 		return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, cookieFactory.clearCookie().toString())
 				.build();
+	}
+	
+	@PostMapping("/activate")
+	public ResponseEntity<Void> activate(@Valid @RequestBody ActivateRequest request) {
+		authService.activate(request.email(), request.code());
+		return ResponseEntity.noContent()
+				.build();
+	}
+	
+	
+	@PostMapping("/password/forgot")
+	public ResponseEntity<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request){
+		authService.forgotPassword(request.email());
+		return ResponseEntity.accepted().build();
+	}
+	
+	@PostMapping("/register")
+	public ResponseEntity<Void> register(@Valid @RequestBody RegisterRequest request) {
+	    authService.register(request);
+	    return ResponseEntity.accepted().build();
+	}
+
+	@PostMapping("/resend-confirmation")
+	public ResponseEntity<Void> resendConfirmation(@Valid @RequestBody ForgotPasswordRequest request) {
+	    authService.resendConfirmation(request.email());
+	    return ResponseEntity.accepted().build();
+	}
+
+	@PostMapping("/password/set")
+	public ResponseEntity<Void> setPassword(@Valid @RequestBody SetPasswordRequest request) {
+	    authService.setPassword(request.token(), request.newPassword());
+	    return ResponseEntity.noContent().build();
 	}
 	
 	private ResponseEntity<AuthResponse> toResponse(AuthResponse authResponse) {

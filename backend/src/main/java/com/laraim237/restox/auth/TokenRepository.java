@@ -23,4 +23,30 @@ public interface TokenRepository extends JpaRepository<Token, UUID>{
 	@Modifying
 	@Query("update Token t set t.revoked = true where t.familyId = :familyId")
 	int revokeFamily(UUID familyId);
+
+	@Modifying
+	@Query("update Token t set t.revoked = true where t.user.id = :userId and t.type = :type and t.used = false")
+	void invalidateUnused(UUID userId, TokenType type);
+
+	@Query("""
+			select t from Token t 
+			where t.user.id = :userId 
+				and t.type = :type 
+				and t.used = false 
+				and t.revoked = false
+			""")
+	Optional<Token> findPending(UUID userId, TokenType type);
+
+	@Modifying
+	@Query("update Token t set t.attempts = t.attempts + 1 where t.id = :tokenId and t.attempts < :max")
+	int registerAttempt(UUID tokenId, Object max);
+
+	@Modifying
+	@Query("""
+	        update Token t set t.revoked = true
+	        where t.user.id = :userId
+	          and t.type = :type
+	          and t.revoked = false
+	        """)
+	int revokeAllRefreshTokens(UUID userId, TokenType type);
 }

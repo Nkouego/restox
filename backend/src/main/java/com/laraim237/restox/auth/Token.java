@@ -62,6 +62,10 @@ public class Token {
 	@Column(nullable = false)
 	private boolean used = false;
 	
+	@Builder.Default
+	@Column(nullable = false)
+	private int attempts = 0;
+	
 	@CreationTimestamp
 	@Column(name = "created_at", nullable = false, updatable = false)
 	private Instant createdAt;

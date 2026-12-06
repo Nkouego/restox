@@ -24,6 +24,10 @@ public class TokenUtils {
 		} catch (NoSuchAlgorithmException e) {
 			throw new IllegalStateException(e);
 		}
-		
 	}
+	
+	public static String generateCode() {
+		return String.format("%06d", RANDOM.nextInt(1_000_000));
+	}
+
 }

@@ -10,14 +10,12 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import com.laraim237.restox.audit.AuditAction;
 import com.laraim237.restox.audit.AuditService;
-import com.laraim237.restox.auth.TokenUtils;
 import com.laraim237.restox.common.exception.ConflictException;
 import com.laraim237.restox.common.exception.NotFoundException;
 import com.laraim237.restox.restaurant.dto.RestaurantDtos.CreateRestaurantRequest;
@@ -44,7 +42,6 @@ public class RestaurantServiceImpl implements RestaurantService {
 	private final AuditService auditService;
 	private final RoleRepository roleRepository;
 	private final UserRepository userRepository;
-	private final PasswordEncoder passwordEncoder;
 	private final RestaurantMapper restaurantMapper;
 	private final RestaurantRepository restaurantRepository;
 	private final PermissionRepository permissionRepository;
@@ -55,11 +52,14 @@ public class RestaurantServiceImpl implements RestaurantService {
 	 */
 	@Override
 	@Transactional
-	public RestaurantResponse createWithManager(CreateRestaurantRequest request) {
-		String email = request.managerEmail().trim();
+	@CacheEvict(cacheNames = "permissions", key = "#ownerId")
+	public RestaurantResponse createRestaurant(UUID ownerId, CreateRestaurantRequest request) {
 		
-		if (userRepository.existsByEmailIgnoreCase(email)) {
-			throw new ConflictException("EMAIL_ALREADY_USED", "Email already used");
+		User owner = userRepository.findById(ownerId)
+				.orElseThrow(() -> new NotFoundException("USER_NOT_FOUND", "User not found"));
+
+		if (owner.getRestaurant() != null) {
+		    throw new ConflictException("USER_ALREADY_HAS_RESTAURANT", "User already has a restaurant");
 		}
 		
 		Restaurant restaurant = Restaurant.builder()
@@ -88,16 +88,10 @@ public class RestaurantServiceImpl implements RestaurantService {
 			}
 		}
 		
-		User user = User.builder()
-				.fullName(request.managerFullName())
-				.email(email)
-				.passwordHash(passwordEncoder.encode(TokenUtils.generate()))
-				.role(managerRole)
-				.platformAdmin(false)
-				.restaurant(restaurant)
-				.build();
+		owner.setRestaurant(restaurant);
+		owner.setRole(managerRole);
 		
-		userRepository.save(user);
+		auditService.record(AuditAction.RESTAURANT_CREATED, ownerId, restaurant.getId());
 		
 		return restaurantMapper.toResponse(restaurant); 
 	}
@@ -147,6 +141,7 @@ public class RestaurantServiceImpl implements RestaurantService {
 
 	@Override
 	@Transactional
+	@CacheEvict(value = "permissions", allEntries = true)
 	public void activate(UUID restaurantId, UUID actorId) {
 		Restaurant restaurant = findOrThrow(restaurantId);
 		

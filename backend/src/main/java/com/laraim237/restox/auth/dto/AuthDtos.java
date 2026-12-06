@@ -9,6 +9,8 @@ import com.laraim237.restox.user.User;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.Builder;
 
 /*
@@ -28,8 +30,7 @@ public final class AuthDtos {
 			String accessToken,
 			String tokenType,
 			long expiresIn,
-			@JsonIgnore String refreshToken) {
-		
+			@JsonIgnore String refreshToken) {	
 	}
 	
 	public record CurrentUserResponse(
@@ -45,5 +46,24 @@ public final class AuthDtos {
 	public record Rotation(
 		    String refreshToken,
 		    User user
-		) {}
+		) {	
+	}
+	
+	public record ActivateRequest(
+			@Email @NotBlank String email,
+			@NotBlank @Pattern(regexp = "\\d{6}") String code) {	
+	}
+	
+	public record ForgotPasswordRequest(
+			@NotBlank @Email  String email) {
+	}
+	
+	public record SetPasswordRequest(
+			@NotBlank  String token,
+			@NotBlank  String newPassword) {}
+	
+	public record RegisterRequest(
+			@NotBlank @Size(max = 150) String fullName,
+			@NotBlank @Email @Size(max = 255) String email,
+			@NotBlank String password) {}
 }

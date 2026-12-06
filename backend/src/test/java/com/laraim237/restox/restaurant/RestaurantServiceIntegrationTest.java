@@ -3,7 +3,6 @@ package com.laraim237.restox.restaurant;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -40,63 +39,64 @@ public class RestaurantServiceIntegrationTest {
 	@Autowired RestaurantService restaurantService;
 	@Autowired RestaurantRepository restaurantRepository;
 	
-	private CreateRestaurantRequest request(String email) {
-		return new CreateRestaurantRequest("Chez Mama", "Cuisine camerounaise", "Mama Africa", email);
+	private CreateRestaurantRequest request() {
+	    return new CreateRestaurantRequest("Chez Mama", "Cuisine camerounaise");
+	}
+
+	private UUID createUser() {
+	    return userRepository.save(User.builder()
+	            .fullName("Owner Test")
+	            .email("owner-" + UUID.randomUUID() + "@test.com")
+	            .passwordHash("not-a-real-hash")
+	            .platformAdmin(false)
+	            .active(true)
+	            .build()).getId();
 	}
 	
 	@Test
-	void createWithManager_createsActiveRestaurant() {
-		String email = "manager-" + UUID.randomUUID() + "@test.com";
+	void createRestaurant_createsActiveRestaurant() {
+	    RestaurantResponse response = restaurantService.createRestaurant(createUser(), request());
 
-		RestaurantResponse response = restaurantService.createWithManager(request(email));
+	    assertThat(response.id()).isNotNull();
+	    assertThat(response.name()).isEqualTo("Chez Mama");
+	    assertThat(response.active()).isTrue();
 
-		assertThat(response.id()).isNotNull();
-		assertThat(response.name()).isEqualTo("Chez Mama");
-		assertThat(response.active()).isTrue();
-		
-		Optional<Restaurant> restaurant = restaurantRepository.findById(response.id());
-		
-		assertThat(restaurant).isPresent();
-		assertThat(restaurant.get().isActive()).isTrue();
+	    Optional<Restaurant> restaurant = restaurantRepository.findById(response.id());
+	    assertThat(restaurant).isPresent();
+	    assertThat(restaurant.get().isActive()).isTrue();
 	}
-	
+
 	@Test
-	void createWithManager_createsFourDefaultRoles(){
-		String email = "manager-" + UUID.randomUUID() + "@test.com";
+	void createRestaurant_createsFourDefaultRoles() {
+	    RestaurantResponse response = restaurantService.createRestaurant(createUser(), request());
 
-		RestaurantResponse response = restaurantService.createWithManager(request(email));
-		
-		List<Role> roles = roleRepository.findAllByRestaurantId(response.id());
-		
-		assertThat(roles)
-		.extracting(Role::getName)
-		.containsExactlyInAnyOrder("Manager", "Serveur", "Cuisinier", "Caissier");
+	    assertThat(roleRepository.findAllByRestaurantId(response.id()))
+	            .extracting(Role::getName)
+	            .containsExactlyInAnyOrder("Manager", "Serveur", "Cuisinier", "Caissier");
 	}
-	
+
 	@Test
-	void createWithManager_grantsManagerPermissionsOnly() {
-		String email = "manager-" + UUID.randomUUID() + "@test.com";
-		
-		restaurantService.createWithManager(request(email));
+	void createRestaurant_makesOwnerTheManager() {
+	    UUID ownerId = createUser();
 
-		User manager = userRepository.findByEmailIgnoreCase(email).orElseThrow();
-		
-		var codes = permissionRepository.findCodesFromRole(manager.getId());
+	    RestaurantResponse response = restaurantService.createRestaurant(ownerId, request());
 
-		assertThat(codes).hasSize(9);
-		assertThat(codes).noneMatch(code -> code.startsWith("PLATFORM_"));
+	    User owner = userRepository.findWithRestaurantById(ownerId).orElseThrow();
+	    assertThat(owner.getRestaurant().getId()).isEqualTo(response.id());
+
+	    var codes = permissionRepository.findCodesFromRole(ownerId);
+	    assertThat(codes).hasSize(9);
+	    assertThat(codes).noneMatch(code -> code.startsWith("PLATFORM_"));
 	}
-	
+
 	@Test
-	void createWithManager_rejectsDuplicateEmail() {
-		String email = "manager-" + UUID.randomUUID() + "@test.com";
-		
-		restaurantService.createWithManager(request(email));
+	void createRestaurant_rejectsUserWhoAlreadyHasOne() {
+	    UUID ownerId = createUser();
+	    restaurantService.createRestaurant(ownerId, request());
 
-		assertThatThrownBy(() -> restaurantService.createWithManager(request(email)))
-				.isInstanceOf(ConflictException.class);
+	    assertThatThrownBy(() -> restaurantService.createRestaurant(ownerId, request()))
+	            .isInstanceOf(ConflictException.class);
 	}
-	
 	@Test
 	void list_filtersByNameAndActive() {
 		 String token = UUID.randomUUID().toString().substring(0, 8);
