@@ -7,6 +7,8 @@ import java.util.UUID;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
+import com.laraim237.restox.restaurant.Restaurant;
+
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -18,16 +20,19 @@ public class PermissionService {
 
 	@Cacheable(cacheNames = "permissions", key = "#userId")
 	public Set<String> loadPermissionCodes(UUID userId) {
-		User user = userRepository.findWithRestaurantById(userId).orElse(null);
+	    User user = userRepository.findWithRestaurantById(userId).orElse(null);
 
-		if (user == null
-				|| !user.isActive()
-				|| (!user.isPlatformAdmin() && !user.getRestaurant().isActive())) {
-			return Set.of();
-		}
+	    if (user == null || !user.isActive()) {
+	        return Set.of();
+	    }
 
-		Set<String> codes = new HashSet<>(permissionRepository.findCodesFromRole(userId));
-		codes.addAll(permissionRepository.findCodesFromDirectPermissions(userId));
-		return Set.copyOf(codes);
+	    Restaurant restaurant = user.getRestaurant();
+	    if (!user.isPlatformAdmin() && restaurant != null && !restaurant.isActive()) {
+	        return Set.of();
+	    }
+
+	    Set<String> codes = new HashSet<>(permissionRepository.findCodesFromRole(userId));
+	    codes.addAll(permissionRepository.findCodesFromDirectPermissions(userId));
+	    return Set.copyOf(codes);
 	}
 }

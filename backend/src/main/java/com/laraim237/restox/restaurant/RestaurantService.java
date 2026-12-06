@@ -11,8 +11,6 @@ import com.laraim237.restox.restaurant.dto.RestaurantDtos.RestaurantResponse;
 import com.laraim237.restox.restaurant.dto.RestaurantDtos.UpdateRestaurantRequest;
 
 public interface RestaurantService {
-	
-	RestaurantResponse createWithManager(CreateRestaurantRequest request);
 
 	Page<RestaurantResponse> list(RestaurantFilterRequest request, Pageable pageable);
 
@@ -23,4 +21,6 @@ public interface RestaurantService {
 	void activate(UUID restaurantId, UUID actorId);
 
 	void deactivate(UUID restaurantId, UUID actorId);
+
+	RestaurantResponse createRestaurant(UUID ownerId, CreateRestaurantRequest request);
 }

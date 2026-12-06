@@ -46,7 +46,12 @@ public class SecurityConfig {
 						"/api/v1/test",
 						"/actuator/health/**", 
 						"/api/v1/auth/refresh",
-						"/api/v1/auth/logout").permitAll().anyRequest().authenticated())
+						"/api/v1/auth/logout",
+						"/api/v1/auth/register",
+						"/api/v1/auth/activate",
+						"/api/v1/auth/resend-confirmation",
+						"/api/v1/auth/password/set",
+						"/api/v1/auth/password/forgot").permitAll().anyRequest().authenticated())
 				.exceptionHandling(exception -> exception
 						.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
 				.oauth2ResourceServer(

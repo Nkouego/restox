@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import com.laraim237.restox.restaurant.Restaurant;
 import com.laraim237.restox.user.User;
 
 import lombok.Getter;
@@ -44,7 +45,8 @@ public class UserDetailsImpl implements UserDetails {
 
 	@Override
 	public boolean isEnabled() {
-		return user.isActive() 
-				&& ( user.isPlatformAdmin() || user.getRestaurant().isActive());
+	    Restaurant restaurant = user.getRestaurant();
+	    return user.isActive()
+	            && (user.isPlatformAdmin() || restaurant == null || restaurant.isActive());
 	}
 }

@@ -54,6 +54,11 @@ public class GlobalExceptionHandler {
 	public ProblemDetail handleNotFound(NotFoundException ex) {
 		return problem(HttpStatus.NOT_FOUND, ex.getMessage(), ex.getCode());
 	}
+	
+	@ExceptionHandler(InvalidTokenException.class)
+	public ProblemDetail handleInvalid(InvalidTokenException ex) {
+		return problem(HttpStatus.BAD_REQUEST, ex.getMessage(), ex.getCode());
+	}
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ProblemDetail handleValidation(MethodArgumentNotValidException ex) {

@@ -71,8 +71,14 @@ public class RefreshTokenService {
 
 	private String createToken(User user, UUID familyId) {
 		String rawToken = TokenUtils.generate();
-		tokenRepository.save(Token.builder().user(user).type(TokenType.REFRESH).familyId(familyId)
-				.tokenHash(TokenUtils.sha256Hex(rawToken)).expiresAt(Instant.now().plus(ttl)).build());
+		tokenRepository.save(
+				Token.builder()
+				.user(user)
+				.type(TokenType.REFRESH)
+				.familyId(familyId)
+				.tokenHash(TokenUtils.sha256Hex(rawToken))
+				.expiresAt(Instant.now().plus(ttl))
+				.build());
 		return rawToken;
 	}
 }
